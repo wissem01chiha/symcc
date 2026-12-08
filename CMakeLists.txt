@@ -12,12 +12,15 @@
 # You should have received a copy of the GNU General Public License along with
 # SymCC. If not, see <https://www.gnu.org/licenses/>.
 
-cmake_minimum_required(VERSION 3.16)
+cmake_minimum_required(VERSION 3.16 FATAL_ERROR)
+
 project(SymCC)
 
 set(LLVM_VERSION "" CACHE STRING "LLVM version to use. The corresponding LLVM dev package must be installed.")
 set(SYMCC_RT_BACKEND "qsym" CACHE STRING "The symbolic backend to use. Please check symcc-rt to get a list of the available backends.")
 option(TARGET_32BIT "Make the compiler work correctly with -m32" OFF)
+
+set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_SOURCE_DIR}/cmake")
 
 # We need to build the runtime as an external project because CMake otherwise
 # doesn't allow us to build it twice with different options (one 32-bit version
@@ -25,7 +28,14 @@ option(TARGET_32BIT "Make the compiler work correctly with -m32" OFF)
 include(ExternalProject)
 
 # Find LLVM
-find_package(LLVM ${LLVM_VERSION} REQUIRED CONFIG)
+# https://github.com/ldc-developers/ldc/actions/runs/47657821167/job/146108222019
+if(WIN32)
+  set(LLVM_ROOT_DIR "C:/Program Files/LLVM-22.1.8")
+else()
+  find_package(LLVM ${LLVM_VERSION} REQUIRED CONFIG)
+endif()
+
+find_package(LLVM ${LLVM_VERSION} REQUIRED)
 
 message(STATUS "Found LLVM ${LLVM_PACKAGE_VERSION}")
 message(STATUS "Using LLVMConfig.cmake from ${LLVM_DIR}")
@@ -56,6 +66,7 @@ set(SYM_RUNTIME_BUILD_ARGS
   -DLLVM_VERSION=${LLVM_PACKAGE_VERSION}
   -DCMAKE_BUILD_TYPE=${CMAKE_BUILD_TYPE}
   -DZ3_TRUST_SYSTEM_VERSION=${Z3_TRUST_SYSTEM_VERSION})
+  
 
 ExternalProject_Add(SymCCRuntime
   SOURCE_DIR ${CMAKE_SOURCE_DIR}/runtime
@@ -100,11 +111,14 @@ add_definitions(${LLVM_DEFINITIONS})
 include_directories(SYSTEM ${LLVM_INCLUDE_DIRS})
 
 set(CMAKE_CXX_STANDARD 17)
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} \
--Wredundant-decls -Wcast-align -Wmissing-include-dirs -Wswitch-default \
--Wextra -Wall -Winvalid-pch -Wredundant-decls -Wformat=2 \
--Wmissing-format-attribute -Wformat-nonliteral -Werror -Wno-error=deprecated-declarations")
-
+if(MSVC)
+  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /W4 /WX")
+elseif()
+  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} \
+    -Wredundant-decls -Wcast-align -Wmissing-include-dirs -Wswitch-default \
+    -Wextra -Wall -Winvalid-pch -Wredundant-decls -Wformat=2 \
+    -Wmissing-format-attribute -Wformat-nonliteral -Werror -Wno-error=deprecated-declarations")
+endif()
 # Mark nodelete to work around unload bug in upstream LLVM 5.0+
 set(CMAKE_MODULE_LINKER_FLAGS "${CMAKE_MODULE_LINKER_FLAGS} -Wl,-z,nodelete")
 
@@ -118,10 +132,12 @@ add_library(SymCC MODULE
   compiler/Main.cpp)
 
 set_target_properties(SymCC PROPERTIES OUTPUT_NAME "symcc")
-if (NOT LLVM_ENABLE_RTTI)
+if (NOT LLVM_ENABLE_RTTI AND NOT MSVC)
   set_target_properties(SymCC PROPERTIES COMPILE_FLAGS "-fno-rtti")
 endif()
 
+if(WIN32)
+endif()
 find_program(CLANG_BINARY "clang"
   HINTS ${LLVM_TOOLS_BINARY_DIR}
   DOC "The clang binary to use in the symcc wrapper script.")
