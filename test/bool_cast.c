@@ -17,13 +17,15 @@
 //
 // Check that bool cast is handled correctly (Issue #108)
 
-#include <stdlib.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <unistd.h>
 
 int bar(unsigned char a) {
-  if (a == 0xCA) return -1;
-  else return 0;
+  if (a == 0xCA)
+    return -1;
+  else
+    return 0;
 }
 
 int main() {
@@ -35,8 +37,10 @@ int main() {
   // SIMPLE: stdin0 -> #xca
   // QSYM-COUNT-2: SMT
   // QSYM: New testcase
-  if (r == -1) printf("Bingo!\n");
-  else printf("Ok\n");
+  if (r == -1)
+    printf("Bingo!\n");
+  else
+    printf("Ok\n");
   // ANY: Ok
   return r;
 }

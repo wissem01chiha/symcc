@@ -24,8 +24,7 @@
 int main(int argc, char *argv[]) {
   char buffer[5];
 
-  if (read(STDIN_FILENO, buffer, sizeof(buffer) - 1) !=
-      sizeof(buffer) - 1) {
+  if (read(STDIN_FILENO, buffer, sizeof(buffer) - 1) != sizeof(buffer) - 1) {
     fprintf(stderr, "Failed to read the input\n");
     return -1;
   }

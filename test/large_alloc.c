@@ -72,7 +72,8 @@ int main(int argc, char *argv[]) {
   // QSYM-NOT: SMT
 
   memmove(largeAllocation + 1, largeAllocation, sizeof(x));
-  fprintf(stderr, "%s\n", (largeAllocation[0] == largeAllocation[2]) ? "true" : "false");
+  fprintf(stderr, "%s\n",
+          (largeAllocation[0] == largeAllocation[2]) ? "true" : "false");
   // SIMPLE: Trying to solve
   // QSYM-COUNT-2: SMT
   // TODO should find new inputs

@@ -20,7 +20,7 @@
 #include <stdio.h>
 #include <unistd.h>
 
-int main(int argc, char* argv[]) {
+int main(int argc, char *argv[]) {
   char c;
 
   ssize_t nbytes = read(STDIN_FILENO, &c, 1);

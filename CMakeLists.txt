@@ -16,8 +16,18 @@ cmake_minimum_required(VERSION 3.16 FATAL_ERROR)
 
 project(SymCC)
 
-set(LLVM_VERSION "" CACHE STRING "LLVM version to use. The corresponding LLVM dev package must be installed.")
-set(SYMCC_RT_BACKEND "qsym" CACHE STRING "The symbolic backend to use. Please check symcc-rt to get a list of the available backends.")
+set(LLVM_VERSION
+    ""
+    CACHE
+      STRING
+      "LLVM version to use. The corresponding LLVM dev package must be installed."
+)
+set(SYMCC_RT_BACKEND
+    "qsym"
+    CACHE
+      STRING
+      "The symbolic backend to use. Please check symcc-rt to get a list of the available backends."
+)
 option(TARGET_32BIT "Make the compiler work correctly with -m32" OFF)
 
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_SOURCE_DIR}/cmake")
@@ -40,56 +50,52 @@ find_package(LLVM ${LLVM_VERSION} REQUIRED)
 message(STATUS "Found LLVM ${LLVM_PACKAGE_VERSION}")
 message(STATUS "Using LLVMConfig.cmake from ${LLVM_DIR}")
 
-if (${LLVM_VERSION_MAJOR} LESS 8 OR ${LLVM_VERSION_MAJOR} GREATER 17)
+if(${LLVM_VERSION_MAJOR} LESS 8 OR ${LLVM_VERSION_MAJOR} GREATER 17)
   message(WARNING "The software has been developed for LLVM 8 through 17; \
 it is unlikely to work with other versions!")
 endif()
 
 set(SYM_RUNTIME_BUILD_ARGS
-  -DCMAKE_AR=${CMAKE_AR}
-  -DCMAKE_C_COMPILER=${CMAKE_C_COMPILER}
-  -DCMAKE_C_FLAGS=${CMAKE_C_FLAGS}
-  -DCMAKE_C_FLAGS_INIT=${CMAKE_C_FLAGS_INIT}
-  -DCMAKE_CXX_COMPILER=${CMAKE_CXX_COMPILER}
-  -DCMAKE_CXX_FLAGS=${CMAKE_CXX_FLAGS}
-  -DCMAKE_CXX_FLAGS_INIT=${CMAKE_CXX_FLAGS_INIT}
-  -DCMAKE_EXE_LINKER_FLAGS=${CMAKE_EXE_LINKER_FLAGS}
-  -DCMAKE_EXE_LINKER_FLAGS_INIT=${CMAKE_EXE_LINKER_FLAGS_INIT}
-  -DCMAKE_MAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}
-  -DCMAKE_MODULE_LINKER_FLAGS=${CMAKE_MODULE_LINKER_FLAGS}
-  -DCMAKE_MODULE_LINKER_FLAGS_INIT=${CMAKE_MODULE_LINKER_FLAGS_INIT}
-  -DCMAKE_SHARED_LINKER_FLAGS=${CMAKE_SHARED_LINKER_FLAGS}
-  -DCMAKE_SHARED_LINKER_FLAGS_INIT=${CMAKE_SHARED_LINKER_FLAGS_INIT}
-  -DCMAKE_MODULE_PATH=${CMAKE_MODULE_PATH}
-  -DCMAKE_SYSROOT=${CMAKE_SYSROOT}
-  -DSYMCC_RT_BACKEND=${SYMCC_RT_BACKEND}
-  -DLLVM_VERSION=${LLVM_PACKAGE_VERSION}
-  -DCMAKE_BUILD_TYPE=${CMAKE_BUILD_TYPE}
-  -DZ3_TRUST_SYSTEM_VERSION=${Z3_TRUST_SYSTEM_VERSION})
-  
+    -DCMAKE_AR=${CMAKE_AR}
+    -DCMAKE_C_COMPILER=${CMAKE_C_COMPILER}
+    -DCMAKE_C_FLAGS=${CMAKE_C_FLAGS}
+    -DCMAKE_C_FLAGS_INIT=${CMAKE_C_FLAGS_INIT}
+    -DCMAKE_CXX_COMPILER=${CMAKE_CXX_COMPILER}
+    -DCMAKE_CXX_FLAGS=${CMAKE_CXX_FLAGS}
+    -DCMAKE_CXX_FLAGS_INIT=${CMAKE_CXX_FLAGS_INIT}
+    -DCMAKE_EXE_LINKER_FLAGS=${CMAKE_EXE_LINKER_FLAGS}
+    -DCMAKE_EXE_LINKER_FLAGS_INIT=${CMAKE_EXE_LINKER_FLAGS_INIT}
+    -DCMAKE_MAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}
+    -DCMAKE_MODULE_LINKER_FLAGS=${CMAKE_MODULE_LINKER_FLAGS}
+    -DCMAKE_MODULE_LINKER_FLAGS_INIT=${CMAKE_MODULE_LINKER_FLAGS_INIT}
+    -DCMAKE_SHARED_LINKER_FLAGS=${CMAKE_SHARED_LINKER_FLAGS}
+    -DCMAKE_SHARED_LINKER_FLAGS_INIT=${CMAKE_SHARED_LINKER_FLAGS_INIT}
+    -DCMAKE_MODULE_PATH=${CMAKE_MODULE_PATH}
+    -DCMAKE_SYSROOT=${CMAKE_SYSROOT}
+    -DSYMCC_RT_BACKEND=${SYMCC_RT_BACKEND}
+    -DLLVM_VERSION=${LLVM_PACKAGE_VERSION}
+    -DCMAKE_BUILD_TYPE=${CMAKE_BUILD_TYPE}
+    -DZ3_TRUST_SYSTEM_VERSION=${Z3_TRUST_SYSTEM_VERSION})
 
-ExternalProject_Add(SymCCRuntime
+ExternalProject_Add(
+  SymCCRuntime
   SOURCE_DIR ${CMAKE_SOURCE_DIR}/runtime
-  CMAKE_ARGS
-  ${SYM_RUNTIME_BUILD_ARGS}
-  -DCMAKE_EXPORT_COMPILE_COMMANDS=${CMAKE_EXPORT_COMPILE_COMMANDS}
-  -DZ3_DIR=${Z3_DIR}
-  -DLLVM_DIR=${LLVM_DIR}
+  CMAKE_ARGS ${SYM_RUNTIME_BUILD_ARGS}
+             -DCMAKE_EXPORT_COMPILE_COMMANDS=${CMAKE_EXPORT_COMPILE_COMMANDS}
+             -DZ3_DIR=${Z3_DIR} -DLLVM_DIR=${LLVM_DIR}
   INSTALL_COMMAND ""
   BUILD_ALWAYS TRUE)
 
 ExternalProject_Get_Property(SymCCRuntime BINARY_DIR)
 set(SYMCC_RUNTIME_DIR ${BINARY_DIR})
 
-if (${TARGET_32BIT})
-  ExternalProject_Add(SymCCRuntime32
+if(${TARGET_32BIT})
+  ExternalProject_Add(
+    SymCCRuntime32
     SOURCE_DIR ${CMAKE_SOURCE_DIR}/runtime
-    CMAKE_ARGS
-    ${SYM_RUNTIME_BUILD_ARGS}
-    -DCMAKE_C_FLAGS="${CMAKE_C_FLAGS} -m32"
-    -DCMAKE_CXX_FLAGS="${CMAKE_CXX_FLAGS} -m32"
-    -DZ3_DIR=${Z3_32BIT_DIR}
-    -DLLVM_DIR=${LLVM_32BIT_DIR}
+    CMAKE_ARGS ${SYM_RUNTIME_BUILD_ARGS} -DCMAKE_C_FLAGS="${CMAKE_C_FLAGS} -m32"
+               -DCMAKE_CXX_FLAGS="${CMAKE_CXX_FLAGS} -m32"
+               -DZ3_DIR=${Z3_32BIT_DIR} -DLLVM_DIR=${LLVM_32BIT_DIR}
     INSTALL_COMMAND ""
     BUILD_ALWAYS TRUE)
 
@@ -102,7 +108,7 @@ find_package(LLVM REQUIRED CONFIG)
 message(STATUS "Found LLVM ${LLVM_PACKAGE_VERSION}")
 message(STATUS "Using LLVMConfig.cmake from ${LLVM_DIR}")
 
-if (${LLVM_VERSION_MAJOR} LESS 8 OR ${LLVM_VERSION_MAJOR} GREATER 18)
+if(${LLVM_VERSION_MAJOR} LESS 8 OR ${LLVM_VERSION_MAJOR} GREATER 18)
   message(WARNING "The software has been developed for LLVM 8 through 18; \
 it is unlikely to work with other versions!")
 endif()
@@ -114,10 +120,12 @@ set(CMAKE_CXX_STANDARD 17)
 if(MSVC)
   set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /W4 /WX")
 elseif()
-  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} \
+  set(CMAKE_CXX_FLAGS
+      "${CMAKE_CXX_FLAGS} \
     -Wredundant-decls -Wcast-align -Wmissing-include-dirs -Wswitch-default \
     -Wextra -Wall -Winvalid-pch -Wredundant-decls -Wformat=2 \
-    -Wmissing-format-attribute -Wformat-nonliteral -Werror -Wno-error=deprecated-declarations")
+    -Wmissing-format-attribute -Wformat-nonliteral -Werror -Wno-error=deprecated-declarations"
+  )
 endif()
 # Mark nodelete to work around unload bug in upstream LLVM 5.0+
 set(CMAKE_MODULE_LINKER_FLAGS "${CMAKE_MODULE_LINKER_FLAGS} -Wl,-z,nodelete")
@@ -125,30 +133,33 @@ set(CMAKE_MODULE_LINKER_FLAGS "${CMAKE_MODULE_LINKER_FLAGS} -Wl,-z,nodelete")
 # This is the compiler pass that we later load into clang or opt. If LLVM is
 # built without RTTI we have to disable it for our library too, otherwise we'll
 # get linker errors.
-add_library(SymCC MODULE
-  compiler/Symbolizer.cpp
-  compiler/Pass.cpp
-  compiler/Runtime.cpp
-  compiler/Main.cpp)
+add_library(SymCC MODULE compiler/Symbolizer.cpp compiler/Pass.cpp
+                         compiler/Runtime.cpp compiler/Main.cpp)
 
 set_target_properties(SymCC PROPERTIES OUTPUT_NAME "symcc")
-if (NOT LLVM_ENABLE_RTTI AND NOT MSVC)
+if(NOT LLVM_ENABLE_RTTI AND NOT MSVC)
   set_target_properties(SymCC PROPERTIES COMPILE_FLAGS "-fno-rtti")
 endif()
 
 if(WIN32)
+
 endif()
-find_program(CLANG_BINARY "clang"
+find_program(
+  CLANG_BINARY "clang"
   HINTS ${LLVM_TOOLS_BINARY_DIR}
   DOC "The clang binary to use in the symcc wrapper script.")
-find_program(CLANGPP_BINARY "clang++"
+find_program(
+  CLANGPP_BINARY "clang++"
   HINTS ${LLVM_TOOLS_BINARY_DIR}
   DOC "The clang binary to use in the sym++ wrapper script.")
-if (NOT CLANG_BINARY)
-  message(FATAL_ERROR "Clang not found; please make sure that the version corresponding to your LLVM installation is available.")
+if(NOT CLANG_BINARY)
+  message(
+    FATAL_ERROR
+      "Clang not found; please make sure that the version corresponding to your LLVM installation is available."
+  )
 endif()
 
-if (${LLVM_VERSION_MAJOR} LESS 13)
+if(${LLVM_VERSION_MAJOR} LESS 13)
   set(CLANG_LOAD_PASS "-Xclang -load -Xclang ")
 else()
   set(CLANG_LOAD_PASS "-fpass-plugin=")

@@ -1,5 +1,6 @@
 [![Compile and test SymCC](https://github.com/eurecom-s3/symcc/actions/workflows/run_tests.yml/badge.svg)](https://github.com/eurecom-s3/symcc/actions/workflows/run_tests.yml)
 ![GitHub License](https://img.shields.io/github/license/wissem01chiha/symcc)
+[![pre-commit.ci status](https://results.pre-commit.ci/badge/github/wissem01chiha/symcc/master.svg)](https://results.pre-commit.ci/latest/github/wissem01chiha/symcc/master)
 
 Note: The SymCC project is currently understaffed and therefore maintained in a 
 best effort mode. In fact, we are hiring, in case you are interested to join 

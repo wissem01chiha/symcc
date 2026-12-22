@@ -23,7 +23,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-int main(int argc, char* argv[]) {
+int main(int argc, char *argv[]) {
   //
   // Read from the input file using Unix primitives.
   //

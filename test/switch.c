@@ -23,7 +23,7 @@
 #include <arpa/inet.h>
 #include <unistd.h>
 
-int main(int argc, char* argv[]) {
+int main(int argc, char *argv[]) {
   int x;
   if (read(STDIN_FILENO, &x, sizeof(x)) != sizeof(x)) {
     fprintf(stderr, "Failed to read x\n");

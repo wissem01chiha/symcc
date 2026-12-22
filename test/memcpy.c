@@ -13,7 +13,8 @@
 // SymCC. If not, see <https://www.gnu.org/licenses/>.
 
 // RUN: %symcc -O2 %s -o %t
-// RUN: echo -ne "\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x03" | %t 2>&1 | %filecheck %s
+// RUN: echo -ne "\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x03" | %t 2>&1 |
+// %filecheck %s
 //
 // Test that we generate alternative inputs for the parameters to memcpy (which
 // should assert that the concept works for other functions as well). Also, make
@@ -72,7 +73,8 @@ int main(int argc, char *argv[]) {
   // QSYM: New testcase
   // ANY: 1
 
-  void *pointer = mmap(NULL, 8, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+  void *pointer =
+      mmap(NULL, 8, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
   puts(pointer == MAP_FAILED ? "failed" : "succeeded");
   // ANY: succeeded
 

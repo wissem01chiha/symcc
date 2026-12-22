@@ -31,25 +31,25 @@
 #endif
 
 int fac(int x) {
-    MYINT result = 1;
+  MYINT result = 1;
 
-    // SIMPLE-COUNT-5: Found diverging input
-    // SIMPLE-NOT: Found diverging input
-    // QSYM-COUNT-5: New testcase
-    for (MYINT i = 2; i <= x; i++)
-        result *= i;
+  // SIMPLE-COUNT-5: Found diverging input
+  // SIMPLE-NOT: Found diverging input
+  // QSYM-COUNT-5: New testcase
+  for (MYINT i = 2; i <= x; i++)
+    result *= i;
 
-    return result;
+  return result;
 }
 
-int main(int argc, char* argv[]) {
-    int x;
-    if (read(STDIN_FILENO, &x, sizeof(x)) != sizeof(x)) {
-        fprintf(stderr, "Failed to read x\n");
-        return -1;
-    }
-    x = ntohl(x);
-    fprintf(stderr, "%d\n", fac(x));
-    // ANY: 120
-    return 0;
+int main(int argc, char *argv[]) {
+  int x;
+  if (read(STDIN_FILENO, &x, sizeof(x)) != sizeof(x)) {
+    fprintf(stderr, "Failed to read x\n");
+    return -1;
+  }
+  x = ntohl(x);
+  fprintf(stderr, "%d\n", fac(x));
+  // ANY: 120
+  return 0;
 }
